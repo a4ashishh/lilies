@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilies</title>
+<style>html,body{height:100%;margin:0;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}</style>
+</head><body>
+<canvas id="c"></canvas>
+<script>
+const R=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(7);
+const P=[],add=(p,r,g,b)=>P.push(p[0],p[1],p[2],r,g,b);
+const mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const fr=x=>x-Math.floor(x);
+function mk(tilt,yaw,s,cx,cy,cz){const ct=Math.cos(tilt),st=Math.sin(tilt),cy_=Math.cos(yaw),sy=Math.sin(yaw);
+ return(x,y,z)=>{x*=s;y*=s;z*=s;const a=x*ct-y*st,b=x*st+y*ct;return[a*cy_+z*sy+cx,b+cy,-a*sy+z*cy_+cz]}}
+
+function lily(T){
+ const a0=.45;
+ for(let k=0;k<6;k++){
+  const ph=k*Math.PI/3+(R()-.5)*.15,cp=Math.cos(ph),sp=Math.sin(ph),L=1.12+(R()-.5)*.1,bend=2.6*(.9+R()*.25);
+  for(let i=0;i<7000;i++){
+   const u=Math.pow(R(),.8),v=R()*2-1,fz=Math.abs(v),a=a0+bend*u;
+   const rr=(Math.cos(a0)-Math.cos(a))/bend,yy=(Math.sin(a)-Math.sin(a0))/bend;
+   const w=.27*Math.pow(Math.sin(Math.PI*Math.pow(u,.7)),.9);
+   const off=-.35*w*v*v+.07*Math.sin(u*12+v*3+k*2)*fz,nx=Math.cos(a)*cp,ny=-Math.sin(a),nz=Math.cos(a)*sp;
+   let x=(rr*cp-sp*v*w)*L+nx*off,y=yy*L+ny*off,z=(rr*sp+cp*v*w)*L+nz*off;
+   const t=sm(.05,.3,u),sh=.85+R()*.25;
+   let r=mix(.85,.88,t),g=mix(.85,.08,t),b=mix(.2,.36,t);
+   if(fz<.1&&u<.75){const q=(1-fz/.1)*(1-sm(.5,.75,u));r=mix(r,.75,q);g=mix(g,.9,q);b=mix(b,.25,q)}
+   const cu=Math.floor(u*22),cv=Math.floor((v+1)*7),du=u*22-cu-.5,dv=(v+1)*7-cv-.5;
+   if(fr(Math.sin(cu*12.99+cv*78.2+k*3.1)*43758.5)>.55&&u>.1&&u<.8&&fz>.1&&du*du+dv*dv<.2){r=.3;g=0;b=.12}
+   const e=sm(.7,1,fz)*.85;r=mix(r,.95,e);g=mix(g,.9,e);b=mix(b,1,e);
+   if(fz>.7&&R()<.5){const j=.1;x+=(R()-.5)*j;y+=(R()-.5)*j;z+=(R()-.5)*j;r=.85;g=.85;b=1}
+   add(T(x,y,z),Math.min(1,r*sh),Math.min(1,g*sh),Math.min(1,b*sh));
+  }
+ }
+ for(let k=0;k<6;k++){
+  const ph=k*1.047+.3,cp=Math.cos(ph),sp=Math.sin(ph);
+  for(let i=0;i<500;i++){const t=R(),rr=.42*t*t+.02,y=.75*t-.2*t*t;add(T(rr*cp,y,rr*sp),.55,.72,.2)}
+  for(let i=0;i<130;i++){const a=R()*6.28,q=R()*3.14,x=.44+.07*Math.cos(a)*Math.sin(q),y=.55+.03*Math.cos(q),z=.04*Math.sin(a)*Math.sin(q);
+   add(T(x*cp-z*sp,y,x*sp+z*cp),.85,.33,.04)}
+ }
+ for(let i=0;i<260;i++){const t=R();add(T(.15*t*t,.9*t,0),.7,.85,.3)}
+ for(let i=0;i<50;i++)add(T(.15+(R()-.5)*.07,.9+(R()-.5)*.07,(R()-.5)*.07),.85,.9,.4);
+}
+
+function tube(T,B,n=1500){
+ const p0=T(0,0,0),q=T(0,-1,0),d=[q[0]-p0[0],q[1]-p0[1],q[2]-p0[2]];
+ const c1=[p0[0]+d[0]*1.2,p0[1]+d[1]*1.2,p0[2]+d[2]*1.2],c2=[B[0],B[1]+1.3,B[2]];
+ for(let i=0;i<n;i++){const t=R(),m=1-t,
+  x=m*m*m*p0[0]+3*m*m*t*c1[0]+3*m*t*t*c2[0]+t*t*t*B[0],
+  y=m*m*m*p0[1]+3*m*m*t*c1[1]+3*m*t*t*c2[1]+t*t*t*B[1],
+  z=m*m*m*p0[2]+3*m*m*t*c1[2]+3*m*t*t*c2[2]+t*t*t*B[2],a=R()*6.28,rad=.03;
+  const s=.8+R()*.4;add([x+Math.cos(a)*rad,y,z+Math.sin(a)*rad],.1*s,.45*s,.15*s)}
+}
+function bud(T){
+ for(let i=0;i<3500;i++){const t=R(),th=R()*6.28,rad=.16*Math.pow(Math.sin(Math.PI*Math.pow(t,.8)),.9)*(1+.12*Math.cos(3*th));
+  const tip=sm(.7,1,t),s=.85+R()*.25;
+  add(T(rad*Math.cos(th),t*1.0,rad*Math.sin(th)),mix(.7,.9,tip)*s,mix(.82,.4,tip)*s,mix(.3,.5,tip)*s)}
+}
+function leaf(B,ang,len){
+ const dx=Math.cos(ang),dz=Math.sin(ang);
+ for(let i=0;i<1200;i++){const u=R(),v=R()*2-1,w=.07*Math.sin(Math.PI*u),s=.75+R()*.4,mid=Math.abs(v)<.08?1.4:1;
+  const h=len*(u*1.1-.25*u*u),o=len*u*u*.7;
+  add([B[0]+dx*o-dz*v*w,B[1]+h,B[2]+dz*o+dx*v*w],.12*s*mid,.5*s*mid,.17*s*mid)}
+}
+
+const B=[0,-2.4,0];
+const Ts=[mk(.5,.3,1.2,-.6,1.2,0),mk(-.7,-.4,1.2,.6,.3,.2),mk(1,.8,1.15,-.6,-.8,.3)];
+Ts.forEach(T=>{lily(T);tube(T,B)});
+const Tb=mk(-.15,0,.9,.35,1.7,-.2);bud(Tb);tube(Tb,B,1100);
+const Tb2=mk(-2,0,.7,.55,-1,.2);bud(Tb2);tube(Tb2,B,900);
+leaf(B,2.6,1.2);leaf(B,.4,1);leaf(B,4.4,.9);
+for(let i=0;i<60;i++)add([B[0]+(R()-.5)*.1,B[1]+.12+(R()-.5)*.12,B[2]+(R()-.5)*.1],.2,.4,1);
+
+// ---- renderer ----
+const N=P.length/6,X=new Float32Array(N),Y=new Float32Array(N),Z=new Float32Array(N),C=new Uint32Array(N);
+for(let i=0;i<N;i++){X[i]=P[i*6];Y[i]=P[i*6+1];Z[i]=P[i*6+2];
+ C[i]=(255<<24)|((P[i*6+5]*255|0)<<16)|((P[i*6+4]*255|0)<<8)|(P[i*6+3]*255|0)}
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,img,buf,zb,dpr;
+function fit(){dpr=Math.min(devicePixelRatio||1,2);W=cv.width=Math.round(innerWidth*dpr);H=cv.height=Math.round(innerHeight*dpr);
+ img=ctx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W*H)}
+fit();addEventListener('resize',fit);
+let dy=0,dp=0,drag=null,t0=performance.now();
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,dy,dp];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag){dy=drag[2]+(e.clientX-drag[0])/180;dp=Math.max(-.6,Math.min(.6,drag[3]+(e.clientY-drag[1])/220))}});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drag=null));
+function frame(now){
+ const t=(now-t0)/1000,yaw=dy+(drag?0:.35*Math.sin(t*.5)),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(dp),sp=Math.sin(dp);
+ const D=10,f=H/5.6*D,ox=W/2,oy=H*.5,sz=Math.max(2,Math.round(dpr*1.6));
+ buf.fill(0xFF000000);zb.fill(1e9);
+ for(let i=0;i<N;i++){
+  const x=X[i],y=Y[i]-.35,z=Z[i];
+  const a=x*cy+z*sy,c=-x*sy+z*cy,b=y*cp-c*sp,d=y*sp+c*cp+D,k=f/d;
+  const px=ox+a*k|0,py=oy-b*k|0;
+  if(px<0||py<0||px>=W-sz||py>=H-sz)continue;
+  for(let j=0;j<sz;j++)for(let m=0;m<sz;m++){const q=(py+j)*W+px+m;if(d<zb[q]){zb[q]=d;buf[q]=C[i]}}
+ }
+ ctx.putImageData(img,0,0);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
